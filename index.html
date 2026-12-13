@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script src="pixi.min.js"></script>
+<script src="lang.js"></script>
 <title>삼국공성전</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Gowun+Dodum&display=swap">
@@ -326,7 +327,7 @@ h3.awk{text-shadow:0 0 8px rgba(255,216,96,.45)}
 <script>
 (function(){
 'use strict';
-// 자동 생성 파일 (data/*.csv → tools/build.mjs). 직접 수정하지 마세요.
+// 2026-12-13부터 이 index.html이 원본입니다. 예전 data/*.csv·tools/build.mjs로 다시 빌드하지 말고 이 파일을 직접 고치세요. 영어 번역은 lang.js에 있습니다.
 const BAL={"castle_start":30,"castle_step":1,"castle_max":99,"castle_late_every":2,"castle_max2":299,"hp_base":0.2,"hp_growth":1.6,"gold_base":1.2,"gold_growth":1.18,"gate_every":10,"gate_hp":5,"gate_gold":2.5,"gate_time":1,"gate_fame_ratio":0.5,"siege_base":120,"siege_per_stage":6,"first_stage_time":1.6,"clear_reward":0.2,"lord_dmg":2,"lord_dmg_growth":1.13,"lord_cd":0.45,"lord_cd_decay":0.93,"hero_lv_growth":1.4,"slot_mult_step":0.5,"basic_cd":0.4,"melee_range":30,"basic_power":0.35,"skill_dmg_mult":0.42,"elite_hero_mult":0.7,"recruit_base":150,"recruit_growth":2.5,"level_base":120,"level_growth":1.75,"slot_cost_growth":1.4,"train_eff":1.11,"armor_eff":1.1,"regen_base":1,"regen_step":0.3,"gold_up_eff":0.15,"enemy_atk":2.8,"enemy_atk_growth":1.32,"tower_range":9,"archer_range":8,"contact_ratio":0.25,"hero_hp":100,"lord_hp":150,"melee_armor":0.3,"tanky_hp":1.6,"hero_hp_growth":1.12,"respawn_hero":8,"respawn_lord":6,"troop_base_count":2,"troop_dmg_ratio":0.3,"inspire_mult":1.25,"inspire_dur":3,"rally_mult":1.2,"rally_dur":4,"loot_team_gold":1.3,"militia_power":0.2,"militia_max":3,"militia_max_bond":5,"spear_pierce":0.3,"troop_base_power":3,"fame_base":10,"fame_growth":1.2,"fame_min_stage":5,"fame_dmg_mult":1.2,"fame_gold_mult":1.15,"start_gold_k":200,"start_gold_growth":1.45,"offline_ratio":0.5,"offline_max_hours":8,"troop_up_eff":1.03,"siege_up_sec":1.5,"engine_eff":1.02,"supply_eff":0.01,"troop_lead":4,"troop_leash":5.5,"troop_follow_sp":70,"hero_inf_hp":1.3,"hero_inf_dmg":1.3,"hero_inf_wall":2,"hero_cav_speed":1.15,"hero_cav_charge":1.3,"hero_cav_pierce":2,"hero_cav_line":0.25,"hero_cav_wall":0.5,"hero_spear_shield":2,"hero_arch_range":1.15,"hero_arch_cd":0.75,"dps_window":4,"crit_rate":0.005,"crit_mult":2,"bounty_eff":0.1,"medevac_eff":0.025,"conscript_step":5,"tactics_eff":0.01,"guardlord_eff":1.05,"march_eff":0.015,"plunder_eff":0.2,"hegemony_eff":1.03,"fort_eff":0.01,"lord_lv_dmg":1.2,"lord_lv_hp":1.15,"lord_lv_cd":0.985,"lord_lv_cd_min":0.15,"ult_base":1,"ult_pow":1.3,"ult_charge":40,"ult_start":0.6,"ult_buff_t":10,"ult_buff_step":0.2,"ult_gold_step":0.3,"heal_pct":0.3,"research_slot_every":10,"troop_merge":5,"troop_merge_dmg":1.15,"ult_gap":3,"ult_gap_per_bond":0.25,"ult_gap_min":1,"bond_slot_every":50,"max_slots":9,"hero_follow_r":3.5,"hero_leash":7,"view_cells":22,"lord_command":0.35};
 const STAGES=["황건적 요새","사수관","호로관","하비성","관도","장판파","적벽 수채","남군","낙성","가맹관","정군산","번성","이릉","남만 은갱동","기산","진창","오장원","검각","성도","낙양"];
 const SPECIAL={"healer":{"n":"황건 도사","d":"주변 병사의 체력을 회복시킵니다","rate":0.035},"iron":{"n":"철갑병","d":"매우 단단합니다. 창병에게 3배 피해를 받습니다","rate":0.1},"archer":{"n":"궁수대","d":"아군 병사에게 화살을 쏩니다","rate":0.06},"drum":{"n":"고수","d":"북을 쳐서 주변 병사가 받는 피해를 절반으로 줄입니다","rate":0.025},"catapult":{"n":"투석기","d":"돌을 던져 아군 병사를 여럿 쓰러뜨립니다","rate":0.02},"rattan":{"n":"등갑병","d":"일반 공격은 1/3만 받고, 불 공격에는 3배로 탑니다","rate":0.12}};
@@ -441,10 +442,12 @@ const upCost=(u,l)=>Math.ceil(u.base*Math.pow(u.grow,l));
 // ===== 02-state.js =====
 function fmt(n){
   n=Math.floor(n);
+  if(window.LANG==='en'){ if(n<1e4) return n.toLocaleString('en-US'); const EU=['K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc','Ud','Dd','Td','Qad','Qid']; const e=Math.min(EU.length,Math.floor(Math.log10(n)/3)); const x=n/Math.pow(1000,e); return (x<10?x.toFixed(2).replace(/\.?0+$/,''):x<100?x.toFixed(1).replace(/\.0$/,''):Math.floor(x).toString())+EU[e-1]; }
   if(n<1e4) return n.toLocaleString('ko-KR');
   const U=[['극',1e48],['재',1e44],['정',1e40],['간',1e36],['구',1e32],['양',1e28],['자',1e24],['해',1e20],['경',1e16],['조',1e12],['억',1e8],['만',1e4]];
   for(const [u,v] of U){ if(n>=v){ const x=n/v; return (x<10?x.toFixed(2).replace(/\.?0+$/,''):x<100?x.toFixed(1).replace(/\.0$/,''):Math.floor(x).toString())+u; } }
 }
+function gfs(g){ const t=(window.tr||String)(g), n=t.length; return window.LANG==='en'?(n>5?5.4:n>3?6.2:n>1?8:12):(n>2?6.2:n>1?8:12); }
 function fmt1(n){ return n<100? n.toFixed(1).replace(/\.0$/,'') : fmt(n); }
 
 let S; let renderChipsLater=0;
@@ -1796,7 +1799,7 @@ function draw2d(dt){
     else {
     ctx.fillStyle=u.col; ctx.beginPath(); ctx.arc(u.x,u.y,ur,0,Math.PI*2); ctx.fill();
     ctx.strokeStyle=u.ring; ctx.lineWidth=1.6; ctx.stroke();
-    ctx.fillStyle=u.hurt>0?'#ff8a70':'#f6eedb'; ctx.font=(u.g.length>2?6.2:u.g.length>1?8:12)+'px "Song Myung", serif'; ctx.fillText(u.g,u.x,u.y+0.5);
+    ctx.fillStyle=u.hurt>0?'#ff8a70':'#f6eedb'; ctx.font=gfs(u.g)+'px "Song Myung", serif'; ctx.fillText(u.g,u.x,u.y+0.5);
     }
     const f=u.hp/u.mhp; if(f<0.999){ const bw=ur*2; ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(u.x-bw/2,u.y-ur-6,bw,3); ctx.fillStyle=f>0.5?'#6fd38a':f>0.25?'#e0c050':'#e0634a'; ctx.fillRect(u.x-bw/2,u.y-ur-6,bw*f,3); }
   }
@@ -1847,7 +1850,7 @@ function pxCanvasTex(w,h,paint){
 function pxPrepare(){
   PX.res=pxTexRes(); PX.tex={cell:{},flash:{},troop:{},unit:{}};
   if(!PX.ground){ PX.ground=new PIXI.TilingSprite(PIXI.Texture.from(groundCanvas()),VIEW+CS*4,VIEW+CS*4); PX.world.addChildAt(PX.ground,0); }
-  if(!PIXI.BitmapFont.available.flt) PIXI.BitmapFont.from('flt',{fontFamily:'Gowun Dodum',fontSize:48,fill:'#ffffff'},{chars:[['0','9'],'+-.,%만억조경해자양전사'],resolution:1,padding:2});
+  if(!PIXI.BitmapFont.available.flt) PIXI.BitmapFont.from('flt',{fontFamily:'Gowun Dodum',fontSize:48,fill:'#ffffff'},{chars:[['0','9'],'+-.,%만억조경해자양전사'+(window.LANG==='en'?' ×!/':''),...(window.LANG==='en'?[['a','z'],['A','Z']]:[])],resolution:1,padding:2});
   PX.ready=true;
 }
 // 글꼴이 늦게 도착하면 글자 텍스처를 다시 만든다
@@ -1892,7 +1895,7 @@ function pxUnitTex(u){
   const half=UR+2, w=half*2;
   return b[k]=pxCanvasTex(w,w,x=>{
     x.fillStyle=u.col; x.beginPath(); x.arc(half,half,UR,0,Math.PI*2); x.fill(); x.strokeStyle=u.ring; x.lineWidth=1.6; x.stroke();
-    x.fillStyle=hurt?'#ff8a70':'#f6eedb'; x.font=(u.g.length>2?6.2:u.g.length>1?8:12)+'px "Song Myung", serif'; x.fillText(u.g,half,half+0.5);
+    x.fillStyle=hurt?'#ff8a70':'#f6eedb'; x.font=gfs(u.g)+'px "Song Myung", serif'; x.fillText(u.g,half,half+0.5);
   });
 }
 function pxPool(pool,layer,make){ return i=>{ let o=pool[i]; if(!o){ o=make(); pool[i]=o; layer.addChild(o); } o.visible=true; return o; }; }
