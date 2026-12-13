@@ -2679,7 +2679,7 @@ function renderRank(){
 // 처음 시작할 때 닉네임 입력 (랭킹이 켜져 있을 때만). 기본값으로 무작위 이름을 넣어 바로 시작 가능
 function showNick(){
   const m=$('nickm'); if(!m) return; const ip=m.querySelector('input');
-  ip.value=rkNick()||('장수'+(1000+Math.floor(Math.random()*9000))); m.hidden=false;
+  ip.value=rkNick()||((window.LANG==='en'?'General':'장수')+(1000+Math.floor(Math.random()*9000))); m.hidden=false;
   setTimeout(()=>{ try{ ip.focus(); ip.select(); }catch(e){} },50);
 }
 function nickDone(){
