@@ -16,7 +16,7 @@ await p.evaluate(([MODE,CARDS])=>{
   const buy=()=>{ let best=null,bc=1e300; for(const t of ['gen','up']){ tab(t); [...document.querySelectorAll('.list .buy:not(.max)')].forEach((x,i)=>{ if(x.disabled||x.closest('.bulk,.upsum,.swapbox')) return; let v=val(x.textContent); if(v==null) return; if(/등용|출진/.test(x.textContent)) v*=0.25; if(v<bc){bc=v;best=[t,i];} }); }
     if(!best) return false; tab(best[0]); document.querySelectorAll('.list .buy:not(.max)')[best[1]].click(); return true; };
   B.tick=n=>{ for(let f=0;f<n;f++){ window.__sim+=50; window.__cb(window.__sim); }
-    const c=document.querySelector('#pick:not([hidden]) .card'); if(c) c.click(); for(let i=0;i<8;i++) if(!buy()) break;
+    const c=document.querySelector('#pick:not([hidden]) .card'); if(c) c.click(); const pk=document.querySelector('#perkm:not([hidden]) .perk'); if(pk) pk.click(); document.querySelectorAll('#questm').forEach(m=>m.hidden=true); for(let i=0;i<8;i++) if(!buy()) break;
     let s=st();
     if(CARDS&&(s.fame.gems||0)>=20){ tab('card'); const pb=document.querySelector('.pullbtns .buy[data-n="1"]'); if(pb&&!pb.disabled) pb.click(); s=st(); }
     if(s.stage>B.prev) L('함락 → 제'+s.stage+'전'); if(s.stage<B.prev) L('실패 제'+B.prev+'전');
