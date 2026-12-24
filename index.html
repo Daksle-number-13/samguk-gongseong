@@ -550,6 +550,7 @@ html.chatdock .fside.fr #chatbtn{display:none}
 }
 .seg button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:7px 4px}
 @media (max-width:400px){ .seg button{font-size:.66rem} }
+@media (min-width: 900px){ .toast{left:var(--toast-x,50%);right:auto;margin:0;transform:translateX(-50%);max-width:var(--toast-w,420px)} }
 </style>
 
 <div class="rotate" role="alert">화면을 세로로 돌려 주세요<br><small style="font-family:var(--body);font-size:.85rem;color:var(--muted)">삼국공성전은 세로 화면에 맞춰져 있습니다</small></div>
@@ -2971,7 +2972,7 @@ function refresh(){
 }
 // 다른 탭을 누르면 내용만 바뀜. 이미 선택된 탭을 누르면 창이 위로 올라와 전장을 덮고, 다시 누르거나 ▼ 를 누르면 원래대로 내려감.
 const appEl=document.querySelector('.app');
-function sheetTop(){ const h=document.querySelector('header'), y=h.offsetTop+h.offsetHeight+6; appEl.style.setProperty('--sheet-top',y+'px'); const f=document.querySelector('.field'); appEl.style.setProperty('--toast-top',((f?f.getBoundingClientRect().top:h.getBoundingClientRect().bottom)+8)+'px'); }
+function sheetTop(){ const h=document.querySelector('header'), y=h.offsetTop+h.offsetHeight+6; appEl.style.setProperty('--sheet-top',y+'px'); const f=document.querySelector('.field'), fr=f?f.getBoundingClientRect():null; appEl.style.setProperty('--toast-top',((fr?fr.top:h.getBoundingClientRect().bottom)+8)+'px'); if(fr){ appEl.style.setProperty('--toast-x',(fr.left+fr.width/2)+'px'); appEl.style.setProperty('--toast-w',Math.max(200,fr.width-130)+'px'); } }
 setTimeout(sheetTop,300);
 function setSheet(on){ if(matchMedia('(min-width: 900px)').matches) on=false; if(on) sheetTop(); appEl.classList.toggle('sheet',!!on); }
 const sheetOpen=()=>appEl.classList.contains('sheet');
