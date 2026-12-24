@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 랭킹: 누구나 읽기, 자기 기록만 쓰기, 기록은 올라가기만
+    match /rankings/{uid} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','best','codex','awake','fame','updated'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 12
+        && request.resource.data.best is int && request.resource.data.best >= 1 && request.resource.data.best <= 5000
+        && (resource == null || request.resource.data.best >= resource.data.best);
+      allow delete: if false;
+    }
+    // 채팅: 누구나 읽기, 로그인한 사람만 쓰기, 80자 이내, 3초에 1개 (chatmeta 로 검사), 수정·삭제 불가
+    match /chat/{id} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid','name','text','type','ts'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 12
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 80
+        && request.resource.data.type in ['msg','news']
+        && request.resource.data.ts == request.time
+        && getAfter(/databases/$(database)/documents/chatmeta/$(request.auth.uid)).data.last == request.time;
+      allow update, delete: if false;
+    }
+    match /chatmeta/{uid} {
+      allow read: if false;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['last']) && request.resource.data.last == request.time;
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['last']) && request.resource.data.last == request.time
+        && request.time > resource.data.last + duration.value(3, 's');
+    }
+    // 클라우드 저장: 복구 코드(16자)를 아는 사람만 읽기·쓰기, 목록 조회 불가
+    match /saves/{code} {
+      allow get: if request.auth != null && code.size() == 16;
+      allow create, update: if request.auth != null && code.size() == 16
+        && request.resource.data.keys().hasOnly(['data','best','v','updated'])
+        && request.resource.data.data is string && request.resource.data.data.size() < 500000
+        && request.resource.data.updated == request.time;
+      allow list, delete: if false;
+    }
+    // 신고: 쓰기만 가능 (콘솔에서 확인)
+    match /reports/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['msg','target','reporter','text','ts'])
+        && request.resource.data.reporter == request.auth.uid
+        && request.resource.data.text is string && request.resource.data.text.size() <= 80;
+      allow read, update, delete: if false;
+    }
+    // 주간 시즌 랭킹: season_YYYYMMDD (그 주 월요일). 누구나 읽기, 자기 기록만 쓰기, 기록은 올라가기만
+    match /{coll}/{uid} {
+      allow read: if coll.matches('season_[0-9]{8}');
+      allow create, update: if coll.matches('season_[0-9]{8}')
+        && request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','best','updated'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 12
+        && request.resource.data.best is int && request.resource.data.best >= 1 && request.resource.data.best <= 5000
+        && (resource == null || request.resource.data.best >= resource.data.best);
+      allow delete: if false;
+    }
+  }
+}
